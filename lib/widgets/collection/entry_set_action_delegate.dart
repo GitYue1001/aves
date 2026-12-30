@@ -96,50 +96,21 @@ class EntrySetActionDelegate with FeedbackMixin, PermissionAwareMixin, SizeAware
         return !useTvLayout;
       case .toggleTitleSearch:
         return !isSelecting && !useTvLayout;
-      case .addShortcut:
-        return isMain && !isSelecting && !isTrash && device.canPinShortcut;
-      case .addDynamicAlbum:
-      case .setHome:
-        return isMain && !isSelecting && !isTrash && !useTvLayout;
-      case .emptyBin:
-        return isMain && isTrash && canWrite;
-      // browsing or selecting
-      case .map:
-      case .slideshow:
-      case .stats:
-        return isMain && !isTrash;
       case .rescan:
         return isMain && isSelecting && !isTrash && !useTvLayout;
       // selecting
       case .share:
       case .toggleFavourite:
         return isMain && isSelecting && !isTrash;
-      case .copyToClipboard:
-        return isMain && isSelecting && !isTrash && !useTvLayout;
       case .delete:
         return isMain && isSelecting && canWrite;
-      case .copy:
-      case .move:
-      case .rename:
-      case .convert:
-      case .exportGpx:
-      case .rotateCCW:
-      case .rotateCW:
-      case .flip:
-      case .editDate:
-      case .editLocation:
-      case .editTitleDescription:
-      case .editRating:
-      case .editTags:
-      case .removeMetadata:
-        return isMain && isSelecting && !isTrash && canWrite;
-      case .restore:
-        return isMain && isSelecting && isTrash && canWrite;
       // fab
       case .pickCollectionFilters:
         return appMode == .pickCollectionFiltersExternal;
       case .pickMultipleMedia:
         return appMode == .pickMultipleMediaExternal;
+      default:
+        return false;
     }
   }
 

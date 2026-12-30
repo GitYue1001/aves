@@ -61,14 +61,9 @@ class EntryActions {
   static const topLevel = <EntryAction>[
     .info,
     .share,
-    .edit,
-    .rename,
     .delete,
-    .copy,
-    .move,
     .toggleFavourite,
     .rotateScreen,
-    .viewSource,
   ];
 
   static const export = <EntryAction>[
@@ -77,34 +72,18 @@ class EntryActions {
   ];
 
   static const exportInternal = <EntryAction>[
-    .convert,
-    .addShortcut,
-    .copyToClipboard,
-    .print,
   ];
 
   static const exportExternal = <EntryAction>[
     .open,
-    .openMap,
-    .setAs,
-    .cast,
   ];
 
   static const pageActions = <EntryAction>{
-    .videoCaptureFrame,
     .videoToggleMute,
-    .videoSetSpeed,
-    .videoABRepeat,
-    .videoSelectTracks,
-    .videoSettings,
     ...videoPlayback,
-    ...orientationActions,
   };
 
   static const orientationActions = <EntryAction>[
-    .rotateCCW,
-    .rotateCW,
-    .flip,
   ];
 
   static const trashed = <EntryAction>[
@@ -114,36 +93,20 @@ class EntryActions {
   ];
 
   static const video = <EntryAction>[
-    .videoCaptureFrame,
-    .videoToggleMute,
-    .videoSetSpeed,
-    .videoABRepeat,
-    .videoSelectTracks,
-    .videoSettings,
     .lockViewer,
+    .videoToggleMute,
   ];
 
   static const videoPlayback = <EntryAction>[
     .videoReplay10,
-    .videoShowPreviousFrame,
     .videoTogglePlay,
-    .videoShowNextFrame,
     .videoSkip10,
   ];
 
   static const commonMetadataActions = <EntryAction>[
-    .editDate,
-    .editLocation,
-    .editTitleDescription,
-    .editRating,
-    .editTags,
-    .removeMetadata,
-    .exportMetadata,
   ];
 
   static const formatSpecificMetadataActions = <EntryAction>[
-    .showGeoTiffOnMap,
-    .convertMotionPhotoToStillImage,
     .viewMotionPhotoVideo,
   ];
 }

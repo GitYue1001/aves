@@ -5,7 +5,6 @@ import 'package:aves/services/common/services.dart';
 import 'package:aves_utils/aves_utils.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/services.dart';
-import 'package:local_auth/local_auth.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 enum MemorySizeType { advertised, available, free, max, total, used }
@@ -59,10 +58,7 @@ class PlatformDeviceService extends DeviceService {
   Future<AndroidDeviceInfo> getAndroidInfo() => DeviceInfoPlugin().androidInfo;
 
   @override
-  Future<bool> canAuthenticateUser() async {
-    final auth = LocalAuthentication();
-    return await auth.canCheckBiometrics || await auth.isDeviceSupported();
-  }
+  Future<bool> canAuthenticateUser() async => false;
 
   @override
   Future<Map<String, Object?>> getCapabilities() async {

@@ -55,16 +55,8 @@ class EntrySetActions {
     .searchCollection,
     .toggleLayoutBar,
     .toggleTitleSearch,
-    .addDynamicAlbum,
-    .addShortcut,
-    .setHome,
-    null,
-    .map,
-    .slideshow,
-    .stats,
     null,
     .rescan,
-    .emptyBin,
   ];
 
   // exclude bin related actions
@@ -72,9 +64,6 @@ class EntrySetActions {
     .searchCollection,
     .toggleLayoutBar,
     .toggleTitleSearch,
-    .map,
-    .slideshow,
-    .stats,
     // only available as a quick action
     .selectAll,
   ];
@@ -83,15 +72,7 @@ class EntrySetActions {
   static const pageSelection = <EntrySetAction?>[
     .share,
     .delete,
-    .restore,
-    .copy,
-    .move,
-    .rename,
     .toggleFavourite,
-    null,
-    .map,
-    .slideshow,
-    .stats,
     null,
     .rescan,
     // export and editing actions are in their subsections
@@ -101,45 +82,18 @@ class EntrySetActions {
   static const collectionEditorSelectionRegular = <EntrySetAction>[
     .share,
     .delete,
-    .copy,
-    .move,
-    .rename,
     .toggleFavourite,
-    .convert,
-    .copyToClipboard,
-    .exportGpx,
-    .map,
-    .slideshow,
-    .stats,
     .selectAll,
     // editing actions are in their subsection
   ];
 
   static const collectionEditorSelectionEdit = <EntrySetAction>[
-    .rotateCCW,
-    .rotateCW,
-    .flip,
-    .editDate,
-    .editLocation,
-    .editTitleDescription,
-    .editRating,
-    .editTags,
-    .removeMetadata,
   ];
 
   static const edit = <EntrySetAction>[
-    .editDate,
-    .editLocation,
-    .editTitleDescription,
-    .editRating,
-    .editTags,
-    .removeMetadata,
   ];
 
   static const export = <EntrySetAction>[
-    .convert,
-    .copyToClipboard,
-    .exportGpx,
   ];
 
   static const fab = <EntrySetAction>[

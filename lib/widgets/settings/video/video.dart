@@ -44,7 +44,6 @@ class VideoSection({
       if (!standalonePage) SettingsTileVideoShowVideos(),
       SettingsTileVideoPlayback(),
       if (!settings.useTvLayout) SettingsTileVideoControls(),
-      SettingsTileVideoSubtitleTheme(),
       if (!settings.useTvLayout) SettingsTileVideoThumbnailMethods(),
     ];
   }

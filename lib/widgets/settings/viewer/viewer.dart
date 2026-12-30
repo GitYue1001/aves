@@ -36,7 +36,6 @@ class ViewerSection extends SettingsSection {
     return [
       if (!settings.useTvLayout) SettingsTileViewerQuickActions(),
       SettingsTileViewerOverlay(),
-      SettingsTileViewerSlideshow(),
       if (!settings.useTvLayout) SettingsTileViewerGestureSideTapNext(),
       if (!settings.useTvLayout && isCutoutAware) SettingsTileViewerUseCutout(),
       SettingsTileViewerMotionPhotoAutoPlay(),

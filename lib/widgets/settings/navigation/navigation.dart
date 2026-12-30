@@ -107,10 +107,7 @@ class SettingsTileNavigationHomePage extends SettingsTile {
     values: [
       const _HomeOption(HomePageSetting.collection),
       const _HomeOption(HomePageSetting.albums),
-      const _HomeOption(HomePageSetting.tags),
-      const _HomeOption(HomePageSetting.explorer),
       if (settings.homeCustomCollection.isNotEmpty) _HomeOption(HomePageSetting.collection, customCollection: settings.homeCustomCollection),
-      if (settings.homeCustomExplorerPath != null) _HomeOption(HomePageSetting.explorer, customExplorerPath: settings.homeCustomExplorerPath),
     ],
     getName: (context, v) => v.getName(context),
     selector: (context, s) => _HomeOption(s.homePage, customCollection: s.homeCustomCollection, customExplorerPath: s.homeCustomExplorerPath),

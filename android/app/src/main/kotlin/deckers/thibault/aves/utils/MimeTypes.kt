@@ -71,6 +71,21 @@ object MimeTypes {
 
     fun isVideo(mimeType: String?) = mimeType != null && mimeType.startsWith("video")
 
+    fun normalize(mimeType: String): String = when (mimeType.lowercase()) {
+        "image/jfif", "image/pjpeg" -> JPEG
+        else -> mimeType
+    }
+
+    fun mimeTypeForKnownExtension(extension: String): String? = when (extension.lowercase().removePrefix(".")) {
+        "jfif", "jpe", "jpeg", "jpg" -> JPEG
+        else -> null
+    }
+
+    fun fromExtension(extension: String): String? {
+        return mimeTypeForKnownExtension(extension)
+            ?: MimeTypeMap.getSingleton().getMimeTypeFromExtension(extension.lowercase().removePrefix("."))
+    }
+
     // assume that `HEIF` is a `HEIC` (using the default `HEVC` codec)
     fun isHeic(mimeType: String?) = mimeType == HEIC || mimeType == HEIC_SEQUENCE || mimeType == HEIF
 

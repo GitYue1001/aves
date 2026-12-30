@@ -32,7 +32,6 @@ import 'package:aves/widgets/dialogs/convert_entry_dialog.dart';
 import 'package:aves/widgets/dialogs/entry_editors/rename_entry_dialog.dart';
 import 'package:aves/widgets/settings/settings_page.dart';
 import 'package:aves/widgets/viewer/action/entry_info_action_delegate.dart';
-import 'package:aves/widgets/viewer/action/printer.dart';
 import 'package:aves/widgets/viewer/action/single_entry_editor.dart';
 import 'package:aves/widgets/viewer/controls/notifications.dart';
 import 'package:aves/widgets/viewer/debug/debug_page.dart';
@@ -74,65 +73,21 @@ class EntryActionDelegate with FeedbackMixin, PermissionAwareMixin, SizeAwareMix
         case .toggleFavourite:
           return collection != null;
         case .delete:
-        case .rename:
-        case .move:
           return canWrite && targetEntry.canEdit;
-        case .copy:
-          return canWrite;
-        case .rotateCCW:
-        case .rotateCW:
-          return canWrite && targetEntry.canRotate;
-        case .flip:
-          return canWrite && targetEntry.canFlip;
-        case .convert:
-          return canWrite && !targetEntry.isPureVideo;
-        case .print:
-          return !targetEntry.isPureVideo;
-        case .openMap:
-          return !settings.useTvLayout && targetEntry.hasGps;
-        case .viewSource:
-          return targetEntry.isSvg;
-        case .videoCaptureFrame:
-          return canWrite && targetEntry.isPureVideo;
         case .lockViewer:
         case .videoToggleMute:
           return !settings.useTvLayout && targetEntry.isPureVideo;
-        case .videoSelectTracks:
-        case .videoSetSpeed:
-        case .videoABRepeat:
-        case .videoSettings:
         case .videoTogglePlay:
         case .videoReplay10:
         case .videoSkip10:
-        case .videoShowPreviousFrame:
-        case .videoShowNextFrame:
-        case .openVideoPlayer:
           return targetEntry.isPureVideo;
         case .rotateScreen:
           return !settings.useTvLayout && settings.isRotationLocked;
-        case .addShortcut:
-          return device.canPinShortcut;
-        case .edit:
-          return canWrite;
-        case .copyToClipboard:
         case .open:
-        case .setAs:
-        case .cast:
           return !settings.useTvLayout;
         case .info:
         case .share:
           return true;
-        case .restore:
-          return false;
-        case .editDate:
-        case .editLocation:
-        case .editTitleDescription:
-        case .editRating:
-        case .editTags:
-        case .removeMetadata:
-        case .exportMetadata:
-        case .showGeoTiffOnMap:
-        case .convertMotionPhotoToStillImage:
         case .viewMotionPhotoVideo:
           return _metadataActionDelegate.isVisible(
             appMode: appMode,
@@ -143,6 +98,8 @@ class EntryActionDelegate with FeedbackMixin, PermissionAwareMixin, SizeAwareMix
           return true;
         case .debug:
           return !kReleaseMode;
+        default:
+          return false;
       }
     }
   }
@@ -206,7 +163,7 @@ class EntryActionDelegate with FeedbackMixin, PermissionAwareMixin, SizeAwareMix
       case .convert:
         _convert(context, targetEntry);
       case .print:
-        EntryPrinter(targetEntry).print(context);
+        break;
       case .rename:
         _rename(context, targetEntry);
       case .copy:

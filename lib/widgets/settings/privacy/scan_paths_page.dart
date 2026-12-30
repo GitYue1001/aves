@@ -1,12 +1,12 @@
 import 'package:aves/model/settings/settings.dart';
 import 'package:aves/model/source/collection_source.dart';
 import 'package:aves/services/common/services.dart';
+import 'package:aves/services/storage_permission_service.dart';
 import 'package:aves/theme/icons.dart';
 import 'package:aves/widgets/common/basic/divider.dart';
 import 'package:aves/widgets/common/basic/font_size_icon_theme.dart';
 import 'package:aves/widgets/common/basic/scaffold.dart';
 import 'package:aves/widgets/common/extensions/build_context.dart';
-import 'package:aves/widgets/settings/privacy/folder_picker_page.dart';
 import 'package:aves/widgets/settings/common/tiles/switch_list.dart';
 import 'package:aves_model/aves_model.dart';
 import 'package:material_ui/material_ui.dart';
@@ -15,7 +15,7 @@ import 'package:provider/provider.dart';
 // Lets the user pick directories to scan directly on the file system (included paths),
 // directories to leave out (excluded paths), and whether hidden directories are scanned.
 class ScanPathsPage extends StatelessWidget {
-  const ScanPathsPage({super.key});
+  const new({super.key});
 
   static const routeName = '/settings/scan_paths';
 
@@ -96,7 +96,7 @@ class ScanPathsPage extends StatelessWidget {
 }
 
 class _PathListSection extends StatelessWidget {
-  const _PathListSection({
+  const new({
     required this.title,
     required this.empty,
     required this.selector,
@@ -109,16 +109,7 @@ class _PathListSection extends StatelessWidget {
   final void Function(List<String> paths) onChanged;
 
   Future<void> _add(BuildContext context) async {
-    if (!await storagePermissionService.hasAllFilesAccess()) {
-      // opens the system settings; the user can come back and add the folder once granted
-      await storagePermissionService.requestAllFilesAccess();
-      if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.settingsScanAllFilesAccessMessage)));
-      return;
-    }
-
-    if (!context.mounted) return;
-    final dirPath = await FolderPickerPage.pick(context);
+    final dirPath = await storagePermissionService.requestSafAnyDirectoryAccess();
     if (dirPath == null) return;
 
     final current = selector(settings);
@@ -154,7 +145,7 @@ class _PathListSection extends StatelessWidget {
                 (path) => ListTile(
                   dense: true,
                   leading: const Icon(AIcons.folder),
-                  title: Text(path),
+                  title: Text(safAccessLabel(path)),
                   trailing: IconButton(
                     icon: const Icon(AIcons.clear),
                     tooltip: context.l10n.clearTooltip,

@@ -74,6 +74,7 @@ class AvesAppGlideModule : AppGlideModule() {
         // prevent `ExifInterface` error logs
         // cf https://github.com/bumptech/glide/issues/3383
         registry.imageHeaderParsers.removeIf { parser: ImageHeaderParser? -> parser is ExifInterfaceImageHeaderParser }
+        registry.append(HeifImage::class.java, android.graphics.Bitmap::class.java, HeifImageLoader.Factory())
     }
 
     override fun isManifestParsingEnabled(): Boolean = false
@@ -98,6 +99,8 @@ class AvesAppGlideModule : AppGlideModule() {
 
             return if (pageId != null && MultiPageImage.isSupported(mimeType)) {
                 MultiPageImage(context, contentAddress)
+            } else if (MimeTypes.isHeic(mimeType)) {
+                HeifImage(context, contentAddress)
             } else if (mimeType == MimeTypes.TIFF) {
                 TiffImage(context, contentAddress)
             } else if (mimeType == MimeTypes.SVG) {

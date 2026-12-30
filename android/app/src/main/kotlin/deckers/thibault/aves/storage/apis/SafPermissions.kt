@@ -45,20 +45,31 @@ object SafPermissions : StoragePermissions {
     }
 
     fun revokeDirectoryAccess(context: Context, dirPath: String): Boolean {
-        return StorageUtils.convertDirPathToTreeDocumentUri(context, dirPath)?.let {
-            releasePersistedUriPermission(context, it)
-            true
-        } ?: false
+        val uri = if (dirPath.startsWith("content://")) {
+            Uri.parse(dirPath)
+        } else {
+            StorageUtils.convertDirPathToTreeDocumentUri(context, dirPath) ?: return false
+        }
+        releasePersistedUriPermission(context, uri)
+        return true
     }
 
-    // returns paths matching directory URIs granted by the user
+    // returns paths matching directory URIs granted by the user,
+    // or the tree URIs themselves when they cannot be mapped to a file system path
     fun getGrantedDirectories(context: Context): Set<String> {
         val grantedDirs = HashSet<String>()
         for (uriPermission in getPersistedUriPermissions(context)) {
             val dirPath = StorageUtils.convertTreeDocumentUriToDirPath(context, uriPermission.uri)
-            dirPath?.let { grantedDirs.add(it) }
+            grantedDirs.add(dirPath ?: uriPermission.uri.toString())
         }
         return grantedDirs
+    }
+
+    fun findGrantedTreeUri(context: Context, dirPath: String): Uri? {
+        val normalized = dirPath.trimEnd(File.separatorChar)
+        return getPersistedUriPermissions(context).firstOrNull { permission ->
+            StorageUtils.convertTreeDocumentUriToDirPath(context, permission.uri)?.trimEnd(File.separatorChar) == normalized
+        }?.uri
     }
 
     // save access permissions across reboots, if possible
@@ -78,8 +89,19 @@ object SafPermissions : StoragePermissions {
     }
 
     private fun releasePersistedUriPermission(context: Context, uri: Uri) {
-        val flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
-        context.contentResolver.releasePersistableUriPermission(uri, flags)
+        val flagSets = listOf(
+            Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
+            Intent.FLAG_GRANT_READ_URI_PERMISSION,
+            Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
+        )
+        for (flags in flagSets) {
+            try {
+                context.contentResolver.releasePersistableUriPermission(uri, flags)
+                return
+            } catch (e: SecurityException) {
+                Log.d(LOG_TAG, "could not release uri permission for uri=$uri flags=$flags")
+            }
+        }
     }
 
     fun getPersistedUriPermissions(context: Context): List<UriPermission> {
@@ -94,7 +116,7 @@ object SafPermissions : StoragePermissions {
             for (uriPermission in getPersistedUriPermissions(context)) {
                 val uri = uriPermission.uri
                 val path = StorageUtils.convertTreeDocumentUriToDirPath(context, uri)
-                if (path == null || !File(path).exists()) {
+                if (path != null && !File(path).exists()) {
                     Log.d(LOG_TAG, "revoke URI permission for obsolete uri=$uri path=$path")
                     releasePersistedUriPermission(context, uri)
                 }

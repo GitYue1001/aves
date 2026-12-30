@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:aves_model/aves_model.dart';
 import 'package:aves_utils/aves_utils.dart';
@@ -16,6 +17,7 @@ class ExoVideoController extends AvesVideoController {
   final StreamController<String?> _timedTextStreamController = StreamController.broadcast();
   final AChangeNotifier _completedNotifier = AChangeNotifier();
   final StreamController<VideoPlayerValue> _playerValueStreamController = StreamController.broadcast();
+  double _volume = 1;
 
   @override
   double get minSpeed => .25;
@@ -27,7 +29,7 @@ class ExoVideoController extends AvesVideoController {
   final ValueNotifier<bool> canCaptureFrameNotifier = ValueNotifier(false);
 
   @override
-  final ValueNotifier<bool> canMuteNotifier = ValueNotifier(false);
+  final ValueNotifier<bool> canMuteNotifier = ValueNotifier(true);
 
   @override
   final ValueNotifier<bool> canSetSpeedNotifier = ValueNotifier(true);
@@ -98,10 +100,14 @@ class ExoVideoController extends AvesVideoController {
     _onControllerStateChanged();
     await _applyLoop();
     await _controller.initialize();
+    await _controller.setVolume(_volume);
   }
 
   void _initController() {
-    _controller = VideoPlayerController.contentUri(Uri.parse(entry.uri));
+    final uri = Uri.parse(entry.uri);
+    _controller = uri.scheme == 'file'
+        ? VideoPlayerController.file(File.fromUri(uri))
+        : VideoPlayerController.contentUri(uri);
   }
 
   void _onControllerStateChanged() {
@@ -189,11 +195,19 @@ class ExoVideoController extends AvesVideoController {
   Stream<String?> get timedTextStream => _timedTextStreamController.stream;
 
   @override
-  bool get isMuted => false;
+  bool get isMuted => _volume == 0;
 
   @override
   Future<void> mute(bool muted) async {
-    // TODO TLAD
+    if (muted) {
+      if (_volume != 0) {
+        _volume = 0;
+        await _controller.setVolume(0);
+      }
+    } else {
+      _volume = 1;
+      await _controller.setVolume(_volume);
+    }
   }
 
   @override

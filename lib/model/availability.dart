@@ -1,7 +1,6 @@
 import 'package:aves/model/device.dart';
 import 'package:aves/services/common/services.dart';
 import 'package:aves_map/aves_map.dart';
-import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/foundation.dart';
 
 abstract class AvesAvailability {
@@ -19,11 +18,7 @@ abstract class AvesAvailability {
 }
 
 class LiveAvesAvailability implements AvesAvailability {
-  bool? _isConnected, _isLocked;
-
-  new() {
-    Connectivity().onConnectivityChanged.listen(_updateConnectivityFromResult);
-  }
+  bool? _isLocked;
 
   @override
   Future<void> onNewIntent() async {
@@ -32,26 +27,13 @@ class LiveAvesAvailability implements AvesAvailability {
   }
 
   @override
-  void onResume() => _isConnected = null;
+  void onResume() {}
 
   @override
   bool get isLocked => _isLocked ?? false;
 
   @override
-  Future<bool> get isConnected async {
-    if (_isConnected != null) return SynchronousFuture(_isConnected!);
-    final result = await (Connectivity().checkConnectivity());
-    _updateConnectivityFromResult(result);
-    return _isConnected!;
-  }
-
-  void _updateConnectivityFromResult(List<ConnectivityResult> result) {
-    final newValue = result.isNotEmpty && !result.contains(ConnectivityResult.none);
-    if (_isConnected != newValue) {
-      _isConnected = newValue;
-      debugPrint('Device is connected=$_isConnected');
-    }
-  }
+  Future<bool> get isConnected async => false;
 
   @override
   Future<bool> get canLocatePlaces async => device.hasGeocoder && await isConnected;

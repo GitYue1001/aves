@@ -91,10 +91,19 @@ android {
 
     flavorDimensions += "store"
 
+    val appIdSuffix = (project.findProperty("avesAppIdSuffix") as? String)?.trim()?.takeIf { it.isNotEmpty() }
+    val appLabel = (project.findProperty("avesAppLabel") as? String)?.trim()?.takeIf { it.isNotEmpty() }
+
     productFlavors {
         create("play") {
             // Google Play
             dimension = "store"
+            appIdSuffix?.let {
+                applicationIdSuffix = if (it.startsWith(".")) it else ".$it"
+            }
+            appLabel?.let {
+                resValue("string", "app_name", it)
+            }
         }
 
         create("izzy") {
@@ -216,6 +225,7 @@ dependencies {
     coreLibraryDesugaring(libs.android.desugarJdkLibs)
 
     implementation(libs.kotlinx.coroutines.android)
+    implementation("io.github.awxkee:avif-coder:2.2.0")
 
     implementation(libs.androidx.annotation)
     implementation(libs.androidx.appcompat)
@@ -226,10 +236,7 @@ dependencies {
     // Jetpack `security-crypto` library is deprecated:
     // https://developer.android.com/privacy-and-security/cryptography#security-crypto-jetpack-deprecated
     implementation(libs.androidx.security.crypto)
-    implementation(libs.androidx.work.runtime)
-
     implementation(libs.commonsware.cwac)
-    implementation(libs.contentauth.c2pa)
     implementation(libs.metadata.extractor)
     implementation(libs.glide)
     implementation(libs.google.material)
@@ -253,12 +260,4 @@ dependencies {
     ksp(libs.glideKsp)
 
     compileOnly(rootProject.findProject(":streams_channel")!!)
-}
-
-if (rootProject.extra["aves_useCrashlytics"] as Boolean) {
-    println("Building flavor with Crashlytics plugin")
-    apply(plugin = "com.google.gms.google-services")
-    apply(plugin = "com.google.firebase.crashlytics")
-} else {
-    println("Building flavor without reporting plugin")
 }

@@ -3,7 +3,6 @@ import 'package:aves/model/settings/defaults.dart';
 import 'package:aves/model/settings/settings.dart';
 import 'package:aves/theme/durations.dart';
 import 'package:aves/theme/icons.dart';
-import 'package:aves/theme/text.dart';
 import 'package:aves/widgets/about/policy_page.dart';
 import 'package:aves/widgets/common/basic/link_chip.dart';
 import 'package:aves/widgets/common/basic/markdown_container.dart';
@@ -159,29 +158,12 @@ class _WelcomePageState extends State<WelcomePage> {
 
   List<Widget> _buildControls(BuildContext context) {
     final l10n = context.l10n;
-    final canEnableErrorReporting = context.select<AppFlavor, bool>((v) => v.canEnableErrorReporting);
     const contentPadding = EdgeInsets.symmetric(horizontal: 8);
     final switches = ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: MarkdownContainer.mobileMaxWidth),
       child: Column(
         crossAxisAlignment: .start,
         children: [
-          SwitchListTile(
-            key: const Key('apps-checkbox'),
-            value: settings.isInstalledAppAccessAllowed,
-            onChanged: (v) => setState(() => settings.isInstalledAppAccessAllowed = v),
-            title: Text(l10n.settingsAllowInstalledAppAccess),
-            subtitle: Text([l10n.welcomeOptional, l10n.settingsAllowInstalledAppAccessSubtitle].join(AText.separator)),
-            contentPadding: contentPadding,
-          ),
-          if (canEnableErrorReporting)
-            SwitchListTile(
-              value: settings.isErrorReportingAllowed,
-              onChanged: (v) => setState(() => settings.isErrorReportingAllowed = v),
-              title: Text(l10n.settingsAllowErrorReporting),
-              subtitle: Text(l10n.welcomeOptional),
-              contentPadding: contentPadding,
-            ),
           SwitchListTile(
             // key is expected by test driver
             key: const Key('terms-checkbox'),

@@ -1,4 +1,5 @@
 import 'package:aves/services/common/services.dart';
+import 'package:aves/services/storage_permission_service.dart';
 import 'package:aves/theme/icons.dart';
 import 'package:aves/widgets/common/basic/font_size_icon_theme.dart';
 import 'package:aves/widgets/common/basic/scaffold.dart';
@@ -66,7 +67,7 @@ class _StorageAccessPageState extends State<StorageAccessPage> {
                 const Divider(),
                 ..._lastPaths!.map(
                   (path) => ListTile(
-                    title: Text(path),
+                    title: Text(safAccessLabel(path)),
                     dense: true,
                     trailing: IconButton(
                       icon: const Icon(AIcons.clear),

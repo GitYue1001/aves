@@ -63,7 +63,7 @@ class ActivityResultStreamHandler(private val activity: Activity, arguments: Any
     private fun requestSafAnyDirectoryAccess() {
         SafPermissions.requestDirectoryAccess(activity, path = null, {
             val dirPath = StorageUtils.convertTreeDocumentUriToDirPath(activity, it)
-            success(dirPath)
+            success(dirPath ?: it.toString())
             endOfStream()
         }, {
             success(null)

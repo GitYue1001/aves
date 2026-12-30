@@ -7,10 +7,7 @@ import 'package:aves/model/naming_pattern.dart';
 import 'package:aves/ref/mime_types.dart';
 import 'package:aves/services/media/enums.dart';
 import 'package:aves/widgets/collection/collection_page.dart';
-import 'package:aves/widgets/explorer/page.dart';
 import 'package:aves/widgets/filter_grids/albums_page.dart';
-import 'package:aves/widgets/filter_grids/countries_page.dart';
-import 'package:aves/widgets/filter_grids/tags_page.dart';
 import 'package:aves/widgets/navigation/nav_item.dart';
 import 'package:aves_model/aves_model.dart';
 
@@ -45,9 +42,6 @@ class SettingsDefaults {
   ];
   static const drawerPageBookmarks = [
     AlbumListPage.routeName,
-    CountryListPage.routeName,
-    TagListPage.routeName,
-    ExplorerPage.routeName,
   ];
   static final bottomNavigationActions = [
     const AvesNavItem(route: CollectionPage.routeName),
@@ -72,9 +66,9 @@ class SettingsDefaults {
   static const thumbnailLocationIcon = ThumbnailOverlayLocationIcon.none;
   static const thumbnailTagIcon = ThumbnailOverlayTagIcon.none;
   static const showThumbnailFormat = false;
-  static const showThumbnailMotionPhoto = true;
-  static const showThumbnailRating = true;
-  static const showThumbnailRaw = true;
+  static const showThumbnailMotionPhoto = false;
+  static const showThumbnailRating = false;
+  static const showThumbnailRaw = false;
   static const showThumbnailVideoDuration = true;
 
   // filter grids
@@ -129,7 +123,7 @@ class SettingsDefaults {
   static const mapShowItemTracks = false;
 
   // bin
-  static const enableBin = true;
+  static const enableBin = false;
 
   // accessibility
   static const showPinchGestureAlternatives = false;

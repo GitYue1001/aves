@@ -157,6 +157,9 @@ class MimeTypes {
     }
 
     switch (mimeType) {
+      case 'image/jfif':
+      case 'image/pjpeg':
+        return jpeg;
       case avi:
       case aviMSVideo:
       case aviVnd:
@@ -186,7 +189,12 @@ class MimeTypes {
   static bool refersToSameType(String a, b) => normalize(a) == normalize(b);
 
   static String? forExtension(String extension) {
+    extension = extension.toLowerCase();
+    if (!extension.startsWith('.')) extension = '.$extension';
     switch (extension) {
+      case '.jfif':
+      case '.jpe':
+      case '.jpeg':
       case '.jpg':
         return jpeg;
       case '.svg':

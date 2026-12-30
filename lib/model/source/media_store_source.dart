@@ -28,7 +28,7 @@ class MediaStoreSource extends CollectionSource {
   bool _canAnalyze = true;
   Future<void>? _essentialLoader;
 
-  MediaStoreSource() {
+  new() {
     // included folders (and the hidden folders option) take effect right away
     settings.updateStream
         .where((event) => event.key == SettingKeys.scanIncludedPathsKey || event.key == SettingKeys.scanHiddenFoldersKey)
@@ -49,16 +49,20 @@ class MediaStoreSource extends CollectionSource {
       do {
         _rescanAgain = false;
         state = SourceState.loading;
-
         // drop file entries that are no longer in an included folder (or now in a hidden one)
         final fileEntries = allEntries.where((entry) => entry.origin == EntryOrigins.file).toSet();
         final obsoleteUris = fileEntries.where((entry) {
           final path = entry.path;
           // also drop entries whose file was deleted since the last scan
-          return path == null || !settings.isPathIncludedInScan(path) || !File(path).existsSync();
+          return path == null || !settings.isPathIncludedInScan(path) || (entry.origin != EntryOrigins.safTree && !File(path).existsSync());
         }).map((entry) => entry.uri).toSet();
+        final safEntries = allEntries.where((entry) => entry.origin == EntryOrigins.safTree).toSet();
+        final obsoleteSafUris = safEntries.where((entry) {
+          final path = entry.path;
+          return path == null || !settings.isPathIncludedInScan(path);
+        }).map((entry) => entry.uri).toSet();
+        obsoleteUris.addAll(obsoleteSafUris);
         await removeEntries(obsoleteUris, includeTrash: true);
-
         final includedPaths = settings.scanIncludedPaths;
         if (includedPaths.isNotEmpty) {
           // any known path, so that items already indexed by the Media Store are not added twice
@@ -176,12 +180,17 @@ class MediaStoreSource extends CollectionSource {
 
     // entries from user-included directories, scanned from the file system
     final includedPaths = settings.scanIncludedPaths;
-    final knownFileEntries = includedPaths.isEmpty || scopeDirectory != null ? <AvesEntry>{} : await localMediaDb.loadEntries(origin: EntryOrigins.file);
+    final knownFileEntries = includedPaths.isEmpty || scopeDirectory != null
+        ? <AvesEntry>{}
+        : {
+            ...await localMediaDb.loadEntries(origin: EntryOrigins.file),
+            ...await localMediaDb.loadEntries(origin: EntryOrigins.safTree),
+          };
     final obsoleteFileEntries = knownFileEntries.where((entry) {
       final path = entry.path;
       if (path == null) return true;
       // keep only entries that are still within an included directory and still exist
-      return !settings.isPathIncludedInScan(path) || !File(path).existsSync();
+      return !settings.isPathIncludedInScan(path) || (entry.origin != EntryOrigins.safTree && !File(path).existsSync());
     }).toSet();
     knownFileEntries.removeAll(obsoleteFileEntries);
     final isLargeCollection = knownEntries.length > 100000;
@@ -338,9 +347,12 @@ class MediaStoreSource extends CollectionSource {
             // items of included folders that are also indexed by the Media Store would show up twice
             final indexedPaths = {
               ...knownLiveEntries.map((entry) => entry.path),
-              ...newEntries.where((entry) => entry.origin != EntryOrigins.file).map((entry) => entry.path),
+              ...newEntries.where((entry) => entry.origin != EntryOrigins.file && entry.origin != EntryOrigins.safTree).map((entry) => entry.path),
             }.nonNulls.toSet();
-            newEntries.removeWhere((entry) => entry.origin == EntryOrigins.file && indexedPaths.contains(entry.path));
+            newEntries.removeWhere((entry) {
+              final origin = entry.origin;
+              return (origin == EntryOrigins.file || origin == EntryOrigins.safTree) && indexedPaths.contains(entry.path);
+            });
 
             if (newEntries.isNotEmpty) {
               // TODO TLAD [perf] perform DB ops with `newEntries` by chunks

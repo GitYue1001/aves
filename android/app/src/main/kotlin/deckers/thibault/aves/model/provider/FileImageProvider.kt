@@ -12,6 +12,7 @@ import deckers.thibault.aves.model.SourceEntry
 import deckers.thibault.aves.utils.FileUtils
 import deckers.thibault.aves.utils.FileUtils.getFileSize
 import deckers.thibault.aves.utils.LogUtils
+import deckers.thibault.aves.utils.MimeTypes
 import java.io.File
 import java.io.FileOutputStream
 import java.io.OutputStream
@@ -37,7 +38,7 @@ internal class FileImageProvider : ImageProvider() {
                 }
             }
             if (extension.isNotEmpty()) {
-                mimeType = MimeTypeMap.getSingleton().getMimeTypeFromExtension(extension)
+                mimeType = MimeTypes.fromExtension(extension)
             }
         }
 

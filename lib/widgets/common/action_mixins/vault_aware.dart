@@ -9,8 +9,6 @@ import 'package:aves/widgets/dialogs/aves_dialog.dart';
 import 'package:aves/widgets/dialogs/filter_editors/password_dialog.dart';
 import 'package:aves/widgets/dialogs/filter_editors/pattern_dialog.dart';
 import 'package:aves/widgets/dialogs/filter_editors/pin_dialog.dart';
-import 'package:flutter/services.dart';
-import 'package:local_auth/local_auth.dart';
 import 'package:material_ui/material_ui.dart';
 
 mixin VaultAwareMixin on FeedbackMixin {
@@ -23,17 +21,7 @@ mixin VaultAwareMixin on FeedbackMixin {
     bool? confirmed;
     switch (details.lockType) {
       case .system:
-        try {
-          confirmed = await LocalAuthentication().authenticate(
-            localizedReason: context.l10n.authenticateToUnlockVault,
-          );
-        } on PlatformException catch (e, stack) {
-          if (!{'auth_in_progress', 'NotAvailable'}.contains(e.code)) {
-            // `auth_in_progress`: `Authentication in progress`
-            // `NotAvailable`: `Required security features not enabled`
-            await reportService.recordError(e, stack);
-          }
-        }
+        confirmed = false;
       case .pattern:
         final pattern = await showAvesDialog<String>(
           context: context,
@@ -96,18 +84,7 @@ mixin VaultAwareMixin on FeedbackMixin {
   Future<bool> setVaultPass(BuildContext context, VaultDetails details) async {
     switch (details.lockType) {
       case .system:
-        final l10n = context.l10n;
-        try {
-          return await LocalAuthentication().authenticate(
-            localizedReason: l10n.authenticateToConfigureVault,
-          );
-        } on PlatformException catch (e, stack) {
-          await showWarningDialog(
-            context: context,
-            message: e.message ?? l10n.genericFailureFeedback,
-          );
-          await reportService.recordError(e, stack);
-        }
+        return false;
       case .pattern:
         final pattern = await showAvesDialog<String>(
           context: context,

@@ -23,7 +23,6 @@ import 'package:aves/widgets/common/identity/aves_filter_chip.dart';
 import 'package:aves/widgets/common/identity/buttons/outlined_button.dart';
 import 'package:aves/widgets/settings/app_export/items.dart';
 import 'package:aves_model/aves_model.dart';
-import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_displaymode/flutter_displaymode.dart';
 import 'package:intl/intl.dart';
@@ -155,7 +154,6 @@ class _BugReportContentState extends State<BugReportContent> with FeedbackMixin 
     final supportsWideGamut = await windowService.supportsWideGamut();
     final crossWindowBlurEnabled = await windowService.isCrossWindowBlurEnabled();
 
-    final connections = await Connectivity().checkConnectivity();
     final storageVolumes = await storageService.getStorageVolumes();
     final safGrants = await storagePermissionService.getSafGrantedDirectories();
 
@@ -176,7 +174,7 @@ class _BugReportContentState extends State<BugReportContent> with FeedbackMixin 
       'Graphics: size.logical=${MediaQuery.widthOf(context)}x${MediaQuery.heightOf(context)}, pixel ratio=${MediaQuery.devicePixelRatioOf(context)}, cross window blur=$crossWindowBlurEnabled',
       'Display modes: active=$activeDisplayMode, supported=$supportedDisplayModes',
       'Mobile services: ${mobileServices.isServiceAvailable ? 'ready' : 'not available'}, geocoder=${device.hasGeocoder}',
-      'Connectivity: ${connections.map((v) => v.name).join(', ')}',
+      'Connectivity: offline',
       'System locales: ${WidgetsBinding.instance.platformDispatcher.locales.join(', ')}',
       'Time zone: ${formatTimeZoneOffset(nowLocal.timeZoneOffset)} (${nowLocal.timeZoneName})',
       'Storage volumes: ${storageVolumes.map((v) => v.path).join(', ')}',

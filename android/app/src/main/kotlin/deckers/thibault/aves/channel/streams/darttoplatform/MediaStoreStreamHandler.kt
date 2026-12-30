@@ -47,7 +47,9 @@ class MediaStoreStreamHandler(private val context: Context, arguments: Any?) : B
             excludedPaths = excludedPaths,
             knownPaths = knownFilePaths,
             scanHidden = scanHidden,
-        ) { success(it) }
+        ) {
+            success(it)
+        }
         endOfStream()
     }
 

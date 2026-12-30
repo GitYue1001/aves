@@ -16,7 +16,6 @@ import 'package:aves/widgets/settings/common/tiles/sub_page.dart';
 import 'package:aves/widgets/settings/common/tiles/switch_list.dart';
 import 'package:aves/widgets/settings/privacy/access_grants_page.dart';
 import 'package:aves/widgets/settings/privacy/hidden_items_page.dart';
-import 'package:aves/widgets/settings/privacy/permissions/permissions_tile.dart';
 import 'package:aves/widgets/settings/privacy/scan_paths_page.dart';
 import 'package:aves/widgets/settings/settings_definition.dart';
 import 'package:aves_model/aves_model.dart';
@@ -39,13 +38,10 @@ class PrivacySection extends SettingsSection {
   @override
   Future<List<SettingsTile>> tiles(BuildContext context) async {
     return [
-      SettingsTilePermissions(),
       SettingsTilePrivacyHiddenItems(),
       SettingsTilePrivacyScanPaths(),
       if (!settings.useTvLayout) SettingsTilePrivacyStorageAccess(),
-      if (!settings.useTvLayout) SettingsTilePrivacyEnableBin(),
       SettingsTilePrivacySaveSearchHistory(),
-      if (!settings.useTvLayout) SettingsTilePrivacyAutoExportSettings(),
     ];
   }
 }
